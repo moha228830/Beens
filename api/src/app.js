@@ -65,6 +65,8 @@ function createApp({ config, db }) {
   app.use('/api/admin', adminRoutes({ admin, requireAdmin: requireAdmin(config.secret) }));
   app.use('/api', requireAuth(config.secret), userRoutes(services));
 
+  if (config.webDir) app.use(express.static(config.webDir, { index: 'index.html', maxAge: '1h' })); // the admin dashboard
+
   app.use(notFound);
   app.use(errorHandler);
   return app;
