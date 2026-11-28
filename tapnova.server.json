@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "project": "nahhal-kw",
+  "api": { "entry": "server.js", "health": "/healthz", "env": ["ADMIN_BOOTSTRAP_PASSWORD"] },
+  "web": { "dir": "web" }
+}
