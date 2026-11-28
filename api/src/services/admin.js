@@ -8,6 +8,7 @@ const posts = require('../repos/posts');
 const misc = require('../repos/misc');
 const shape = require('./shape');
 const { research } = require('./insights');
+const demo = require('../seed');
 
 // The supervisor's dashboard. Admin tokens are signed with a key derived from APP_SECRET that user tokens never use, so a
 // user's token can never open an admin route (and the other way round).
@@ -117,6 +118,22 @@ function adminService({ db, secret }) {
     async removeAlert(id, alertId) {
       await notMustChange(id);
       if (!(await alerts.remove(db, alertId))) throw new HttpError(404, 'not_found', 'no such alert');
+    },
+
+    // Demo data: added beside the real data (never changing it), and removable in one step.
+    async demoStatus(id) {
+      await notMustChange(id);
+      return { present: await demo.hasDemo(db), password: demo.DEMO_PASSWORD };
+    },
+
+    async addDemo(id) {
+      await notMustChange(id);
+      return demo.seedDemo(db);
+    },
+
+    async removeDemo(id) {
+      await notMustChange(id);
+      return demo.removeDemo(db);
     },
 
     async removePost(id, postId) {

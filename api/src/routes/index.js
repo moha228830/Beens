@@ -75,6 +75,9 @@ function adminRoutes({ admin, requireAdmin }) {
   r.get('/requests', h(async (req, res) => res.json({ requests: await admin.requests(req.admin.id) })));
   r.get('/alerts', h(async (req, res) => res.json({ alerts: await admin.alerts(req.admin.id) })));
   r.delete('/alerts/:id', h(async (req, res) => { await admin.removeAlert(req.admin.id, s.id.parse(req.params.id)); res.status(204).end(); }));
+  r.get('/demo', h(async (req, res) => res.json(await admin.demoStatus(req.admin.id))));
+  r.post('/demo', h(async (req, res) => res.json(await admin.addDemo(req.admin.id))));
+  r.delete('/demo', h(async (req, res) => res.json(await admin.removeDemo(req.admin.id))));
   r.delete('/posts/:id', h(async (req, res) => { await admin.removePost(req.admin.id, s.id.parse(req.params.id)); res.status(204).end(); }));
   return r;
 }
