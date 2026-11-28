@@ -9,6 +9,7 @@ const schema = z.object({
   APP_SECRET: z.string().min(32),
   CORS_ORIGINS: z.string().default(''), // comma separated allow-list; empty = no cross-origin browser access
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(10).max(10_000).default(300),
+  WEB_DIR: z.string().optional(), // a folder of static files (the admin dashboard) served at /, when set
   ADMIN_BOOTSTRAP_PASSWORD: z.string().min(10).max(200).optional(), // used once: makes the first administrator, then delete it
 });
 
@@ -26,6 +27,7 @@ function loadConfig(env) {
     corsOrigins: e.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
     rateLimitPerMinute: e.RATE_LIMIT_PER_MINUTE,
     adminBootstrapPassword: e.ADMIN_BOOTSTRAP_PASSWORD || null,
+    webDir: e.WEB_DIR || null,
   };
 }
 

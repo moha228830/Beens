@@ -1,41 +1,125 @@
 # نحّال الكويت – كل نحلة لها مكان 🐝
 
-تطبيق لدعم استدامة تربية النحل في دولة الكويت: إنقاذ طوائف النحل، وتنبيهات رش المبيدات، وطلبات المناحل، ومجتمع الروّاد، والمعرفة، وقياس فرضيات البحث (F1–F4) من بيانات حقيقية.
+نظام كامل لدعم استدامة تربية النحل في دولة الكويت، ويتكون من ثلاثة أجزاء:
 
-## مكوّنات المشروع
-
-| المجلد | المحتوى |
-|---|---|
-| `lib/` و `pubspec.yaml` | تطبيق الجوال (Flutter): التسجيل بالهاتف وكلمة المرور، والخرائط عبر OpenStreetMap دون مفتاح Google |
-| `api/` | الخادم (Node.js + Express + PostgreSQL)، والتحقق من المدخلات بـ zod، وكلمات مرور scrypt، وتوكنات وصول وتجديد |
-| `api/openapi.json` | توثيق كل مسارات الـ API |
-| `api/test/` | اختبارات الخادم (`npm test`) |
-| `db/migrations/` | مخطط قاعدة البيانات |
-| `web/` | لوحة المشرف: اعتماد النحّالين، والطلبات، والتنبيهات، ونتائج البحث |
-| `tapnova.server.json` | إعداد النشر على خادم Tapnova |
-
-## التشغيل محلياً
-
-```bash
-# الخادم
-cd api
-npm ci
-DATABASE_URL=postgres://user:pass@localhost:5432/nahhal \
-APP_SECRET=$(openssl rand -hex 32) \
-ADMIN_BOOTSTRAP_PASSWORD='كلمة-مرور-أولى' \
-node server.js
-# نفّذ db/migrations/001_init.sql على القاعدة أولاً
-npm test
-
-# التطبيق
-flutter pub get
-flutter run
-```
-
-- عنوان الـ API يُضبط في `lib/config.dart`، ويجب أن يكون عنوان **https** على الخادم الحقيقي.
-- حساب المشرف الأول اسمه `admin`، وكلمة مروره هي قيمة `ADMIN_BOOTSTRAP_PASSWORD`، ويُطلب تغييرها عند أول دخول (6 أحرف على الأقل).
-- على أندرويد أضِف صلاحية `ACCESS_FINE_LOCATION` في `AndroidManifest.xml` لاستخدام الموقع الحالي.
+| الجزء | المجلد | الوصف |
+|---|---|---|
+| **تطبيق الجوال** | `lib/`, `android/`, `ios/`, `pubspec.yaml` | Flutter (أندرويد و iOS). يشمل: التسجيل بالهاتف وكلمة المرور، وإنقاذ النحل، وطلبات المناحل، وتنبيهات الرش، والمجتمع، والمعرفة، والاستبيان، ونتائج البحث. الخرائط من OpenStreetMap فلا تحتاج مفتاح Google |
+| **الخادم (API)** | `api/` | Node.js + Express + PostgreSQL. التوثيق في `api/openapi.json` والاختبارات في `api/test/` |
+| **لوحة المشرف** | `web/` | يقدّمها الخادم نفسه على `/`، وفيها: اعتماد النحّالين، والطلبات، والتنبيهات، والمستخدمون، ونتائج الفرضيات F1–F4 |
+| **قاعدة البيانات** | `db/migrations/` | تُنشأ الجداول تلقائياً عند تشغيل الخادم |
 
 ---
 
-**English:** Flutter mobile app (`lib/`), Express + PostgreSQL API (`api/`, tests via `npm test`, spec in `api/openapi.json`), SQL migrations (`db/`) and the admin web dashboard (`web/`). Maps use OpenStreetMap, so no Google Maps key is needed.
+## ١) تشغيل الخادم واللوحة — الطريقة الأسهل (Docker)
+
+المطلوب: [Docker Desktop](https://www.docker.com/products/docker-desktop/) فقط.
+
+```bash
+git clone https://github.com/moha228830/Beens.git
+cd Beens
+cp .env.example .env        # ثم افتح .env وغيّر القيم
+docker compose up -d --build
+```
+
+- **لوحة المشرف:** http://localhost:3000
+  - اسم المستخدم `admin`، وكلمة المرور هي قيمة `ADMIN_BOOTSTRAP_PASSWORD` في `.env`.
+  - يُطلب منك تغييرها عند أول دخول (6 أحرف على الأقل).
+- **الـ API:** http://localhost:3000/api
+- **فحص الجاهزية:** http://localhost:3000/readyz
+
+البيانات محفوظة في volume اسمه `db-data`، فلا تضيع عند إعادة التشغيل.
+- للإيقاف: `docker compose down`.
+- لمسح كل شيء: `docker compose down -v`.
+
+## ٢) تشغيل الخادم بدون Docker
+
+المطلوب: Node.js 22 أو أحدث، و PostgreSQL 14 أو أحدث.
+
+```bash
+# أنشئ قاعدة بيانات فارغة مرة واحدة
+createdb nahhal
+
+cd api
+npm ci
+export DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/nahhal
+export APP_SECRET=$(openssl rand -hex 32)      # 32 حرفاً على الأقل، واحفظه: تغييره يُخرج كل المستخدمين
+export ADMIN_BOOTSTRAP_PASSWORD=first-admin-pass
+export RUN_MIGRATIONS=true                      # ينشئ الجداول ويحدّثها تلقائياً
+npm start                                       # http://localhost:3000
+npm test                                        # الاختبارات
+```
+
+يمكن تشغيل إنشاء الجداول وحده بالأمر `npm run migrate`.
+
+## ٣) تشغيل تطبيق الجوال
+
+المطلوب: [Flutter](https://docs.flutter.dev/get-started/install) 3.24 أو أحدث، ومعه Android Studio (لأندرويد) أو Xcode (لـ iOS).
+
+```bash
+flutter pub get
+
+# محاكي أندرويد ← الخادم على جهازك
+flutter run --dart-define=API_BASE=http://10.0.2.2:3000
+
+# محاكي iOS
+flutter run --dart-define=API_BASE=http://localhost:3000
+
+# جوال حقيقي على نفس شبكة الواي فاي: استخدم IP جهازك
+flutter run --dart-define=API_BASE=http://192.168.1.20:3000
+```
+
+> **ملاحظة:** في نسخة أندرويد الرسمية (release) يُسمح بـ `http` للعناوين المحلية (المحاكي و localhost) فقط. على الجوال الحقيقي استخدم `flutter run` العادي (نسخة debug)، أو خادماً بعنوان `https`.
+
+### بناء نسخة للنشر
+
+```bash
+flutter build apk --release --dart-define=API_BASE=https://api.your-domain.com
+flutter build appbundle --release --dart-define=API_BASE=https://api.your-domain.com   # لمتجر Google Play
+flutter build ipa --release --dart-define=API_BASE=https://api.your-domain.com         # لمتجر App Store (على ماك)
+```
+
+قبل الرفع للمتجر:
+- أنشئ مفتاح توقيع خاصاً بك. راجع [دليل Flutter للنشر على أندرويد](https://docs.flutter.dev/deployment/android#sign-the-app).
+- غيّر `applicationId` في `android/app/build.gradle.kts` إن أردت.
+
+---
+
+## النشر على خادم حقيقي
+
+1. ارفع المستودع إلى أي خادم Linux عليه Docker، ثم شغّل `docker compose up -d --build`.
+2. ضع أمامه Caddy أو Nginx بشهادة HTTPS. مثال Caddy:
+   ```
+   api.your-domain.com {
+     reverse_proxy localhost:3000
+   }
+   ```
+3. ابنِ التطبيق بـ `API_BASE=https://api.your-domain.com`.
+
+يمكن أيضاً النشر على Tapnova بالإعداد الموجود في `tapnova.server.json`.
+
+## متغيرات البيئة للخادم
+
+| المتغير | إلزامي | الوصف |
+|---|---|---|
+| `DATABASE_URL` | ✅ | رابط PostgreSQL |
+| `APP_SECRET` | ✅ | سرّ توقيع الجلسات، 32 حرفاً على الأقل |
+| `ADMIN_BOOTSTRAP_PASSWORD` | أول مرة | كلمة مرور المشرف الأول (`admin`) |
+| `RUN_MIGRATIONS` | | `true` لإنشاء الجداول وتحديثها عند التشغيل |
+| `PORT` | | الافتراضي `3000` |
+| `WEB_DIR` | | مجلد لوحة المشرف (الافتراضي `../web`) |
+| `CORS_ORIGINS` | | نطاقات متصفح مسموح بها، مفصولة بفواصل |
+| `RATE_LIMIT_PER_MINUTE` | | الافتراضي `300` |
+
+---
+
+## English
+
+A complete system with three parts:
+- **Flutter mobile app:** `lib/`, `android/` and `ios/`.
+- **Express + PostgreSQL API:** `api/`. Tests run with `npm test`; the spec is in `api/openapi.json`.
+- **Admin web dashboard:** `web/`, served by the API at `/`.
+
+Quick start: `cp .env.example .env && docker compose up -d --build`, then open http://localhost:3000.
+
+Run the app with `flutter run --dart-define=API_BASE=http://10.0.2.2:3000` (Android emulator). Maps use OpenStreetMap, so no Google Maps key is needed.
