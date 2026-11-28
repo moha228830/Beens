@@ -1,0 +1,22 @@
+name: nahhal_kw
+description: نحّال الكويت - كل نحلة لها مكان
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  google_fonts: ^6.2.1
+  http: ^1.2.2
+  flutter_secure_storage: ^9.2.2
+  flutter_map: ^8.0.0
+  latlong2: ^0.9.1
+  geolocator: ^13.0.2
+
+flutter:
+  uses-material-design: true
