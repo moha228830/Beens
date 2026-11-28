@@ -1,0 +1,153 @@
+/* نحّال الكويت — booklet. A4 landscape, honey / navy palette of the app. */
+@page { size: A4 landscape; margin: 0; }
+:root {
+  --honey: #e39b17; --honey-d: #b8760a; --honey-s: #fff3d9; --navy: #1c2a44; --navy-s: #2c3d5e;
+  --cream: #faf7f1; --line: #ece4d4; --muted: #5f6879; --ok: #1f8a57;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #ddd; }
+body { font-family: "Inter", "Cairo", sans-serif; color: var(--navy); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+[dir="rtl"], [lang="ar"] { font-family: "Cairo", sans-serif; }
+
+.page {
+  width: 297mm; height: 210mm; position: relative; overflow: hidden; background: var(--cream);
+  padding: 11mm 13mm 13mm; display: flex; flex-direction: column; gap: 6mm; page-break-after: always; break-after: page;
+}
+@media screen { .page { margin: 8mm auto; box-shadow: 0 4px 24px rgb(0 0 0 / .15); } }
+footer {
+  position: absolute; left: 13mm; right: 13mm; bottom: 5mm; display: flex; justify-content: space-between;
+  font-size: 8pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 1.8mm;
+}
+
+/* section header */
+.head { display: flex; align-items: center; gap: 5mm; border-bottom: 2px solid var(--honey); padding-bottom: 3.5mm; }
+.head .num {
+  width: 13mm; height: 13mm; flex: none; display: grid; place-items: center; font-weight: 800; font-size: 14pt; color: #fff;
+  background: var(--navy); clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+.head .titles { flex: 1; display: flex; flex-direction: column; }
+.head h2 { margin: 0; font-size: 20pt; font-weight: 900; line-height: 1.25; text-align: left; }
+.head p { margin: 0; font-size: 10.5pt; color: var(--muted); font-weight: 600; }
+.head .part { font-size: 8.5pt; font-weight: 700; color: var(--honey-d); background: var(--honey-s); padding: 1.5mm 3.5mm; border-radius: 99px; white-space: nowrap; }
+
+/* three language blocks */
+.tri { display: flex; flex-direction: column; gap: 3.2mm; }
+.lang { background: #fff; border: 1px solid var(--line); border-radius: 4mm; padding: 3.2mm 4.5mm 3.4mm; position: relative; }
+.lang p { margin: 0; font-size: 9.6pt; line-height: 1.55; }
+.lang.ar p { font-size: 10.6pt; line-height: 1.75; }
+.lang em { color: var(--muted); font-style: normal; font-size: .92em; }
+.lang b { color: var(--honey-d); }
+.tag {
+  display: inline-block; font-family: "Inter", sans-serif; font-size: 7pt; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  color: #fff; background: var(--navy); border-radius: 99px; padding: .5mm 2.4mm; margin-bottom: 1.6mm;
+}
+.lang.ar .tag, .col[lang="ar"] .tag { font-family: "Cairo", sans-serif; letter-spacing: 0; background: var(--honey-d); }
+.tri.wide { flex-direction: row; }
+.tri.wide .lang { flex: 1; }
+
+/* feature page: phones + text */
+.feature { flex: 1; display: flex; gap: 8mm; min-height: 0; }
+.feature .shots { display: flex; gap: 6mm; flex: none; align-items: flex-start; }
+.feature .tri { flex: 1; justify-content: center; }
+.phone { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2mm; }
+.bezel { background: var(--navy); border-radius: 7mm; padding: 2.2mm; box-shadow: 0 3mm 7mm rgb(28 42 68 / .22); }
+.bezel img { display: block; border-radius: 5mm; }
+.phone .bezel img { height: 138mm; width: auto; }
+.phone figcaption { display: flex; flex-direction: column; align-items: center; font-size: 8pt; color: var(--muted); line-height: 1.3; }
+.phone figcaption span[dir] { font-weight: 700; color: var(--navy); font-size: 9pt; }
+
+/* dashboard page */
+.dash { flex: 1; display: flex; gap: 7mm; min-height: 0; }
+.dash .screens { flex: none; display: flex; flex-direction: column; gap: 4mm; }
+.browser { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 3mm; overflow: hidden; box-shadow: 0 2mm 6mm rgb(28 42 68 / .15); }
+.browser .bar { height: 5mm; background: #eef0f4; display: flex; gap: 1.3mm; align-items: center; padding: 0 2.5mm; }
+.browser .bar i { width: 2mm; height: 2mm; border-radius: 50%; background: #c8ccd4; }
+.browser img { display: block; width: 172mm; height: auto; }
+.dash.two .browser img { width: 102mm; }
+.dash.two .screens { flex-direction: row; align-items: flex-start; }
+.dash .tri { flex: 1; justify-content: center; }
+.dash.two .tri { min-width: 0; }
+
+/* text pages */
+.cols3 { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5mm; min-height: 0; }
+.col { background: #fff; border: 1px solid var(--line); border-radius: 4mm; padding: 4mm 5mm; font-size: 8.9pt; line-height: 1.5; }
+.col[lang="ar"] { font-size: 9.6pt; line-height: 1.65; }
+.col h3 { margin: 2.2mm 0 1mm; font-size: 10.5pt; color: var(--honey-d); font-weight: 800; }
+.col p { margin: 0; }
+.col ol, .col ul { margin: 0; padding-inline-start: 5mm; }
+.col li { margin-bottom: .6mm; }
+.hyp { list-style: none; padding-inline-start: 0 !important; }
+.hyp b { display: inline-block; background: var(--navy); color: #fff; border-radius: 1.5mm; padding: 0 1.4mm; font-size: 8pt; margin-inline-end: 1mm; font-family: "Inter", sans-serif; }
+.ticks { list-style: none; padding-inline-start: 0 !important; }
+.ticks li { position: relative; padding-inline-start: 6mm; margin-bottom: 2.6mm; font-size: 10pt; }
+.col[lang="ar"] .ticks li { font-size: 10.6pt; }
+.ticks li::before { content: "✓"; position: absolute; inset-inline-start: 0; color: #fff; background: var(--ok); border-radius: 50%; width: 4.2mm; height: 4.2mm; font-size: 7pt; display: grid; place-items: center; top: .9mm; }
+
+/* how it works */
+.flow { display: flex; align-items: stretch; gap: 4mm; }
+.node { flex: 1; border-radius: 4mm; padding: 4mm; display: flex; flex-direction: column; gap: .8mm; text-align: center; border: 1.5px solid var(--line); background: #fff; }
+.node b { font-size: 13pt; font-weight: 900; }
+.node span { font-size: 8.5pt; color: var(--muted); font-weight: 600; }
+.node small { font-size: 9.5pt; line-height: 1.55; margin-top: 1mm; }
+.node.citizen { border-color: var(--honey); }
+.node.keeper { border-color: var(--ok); }
+.node.core { background: var(--navy); color: #fff; border-color: var(--navy); }
+.node.core span { color: #c9d1e0; }
+.arrow { display: grid; place-items: center; font-size: 20pt; color: var(--honey-d); }
+.flow-under { display: flex; justify-content: center; }
+.flow-under .node { flex: none; width: 62%; background: var(--honey-s); border-color: var(--honey); }
+
+/* try it */
+.try { display: flex; flex-direction: column; gap: 4mm; }
+.link-card { background: var(--navy); color: #fff; border-radius: 4mm; padding: 4mm 6mm; }
+.link-card p { margin: 0 0 1.2mm; font-size: 9.5pt; line-height: 1.5; }
+.link-card .url { font-family: "Inter", monospace; font-size: 12.5pt; font-weight: 800; color: var(--honey); letter-spacing: .01em; }
+.link-card.small { background: #fff; color: var(--navy); border: 1px solid var(--line); }
+.link-card.small .url { font-size: 10.5pt; color: var(--honey-d); }
+table.acc { border-collapse: collapse; width: 100%; background: #fff; border-radius: 3mm; overflow: hidden; font-size: 10pt; }
+.acc th { background: var(--honey-s); color: var(--honey-d); text-align: start; padding: 2.2mm 3.5mm; font-size: 8.8pt; }
+.acc td { padding: 2.4mm 3.5mm; border-top: 1px solid var(--line); }
+.mono { font-family: "Inter", monospace; font-weight: 800; letter-spacing: .03em; }
+
+/* cover */
+.cover { background: var(--navy); color: #fff; flex-direction: row; padding: 0; gap: 0; }
+.cover .comb {
+  position: absolute; inset: 0; opacity: .07;
+  background-image: radial-gradient(circle at 50% 50%, transparent 58%, #fff 60%, transparent 62%);
+  background-size: 14mm 14mm;
+}
+.cover-in { position: relative; flex: 0 0 128mm; padding: 20mm 16mm; display: flex; flex-direction: column; justify-content: center; gap: 3mm; }
+.logo {
+  width: 22mm; height: 22mm; display: grid; place-items: center; font-size: 26pt; background: var(--honey);
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); margin-bottom: 2mm;
+}
+.cover h1 { margin: 0; white-space: nowrap; font-size: 40pt; font-weight: 900; line-height: 1.1; text-align: left; }
+.slogan { margin: 0; font-size: 20pt; font-weight: 800; color: var(--honey); text-align: left; }
+.latin { margin: 0 0 5mm; font-size: 12pt; color: #c9d1e0; }
+.cover-tri { border-inline-start: 1.2mm solid var(--honey); padding-inline-start: 5mm; display: flex; flex-direction: column; gap: 2mm; }
+.cover-tri p { margin: 0; font-size: 11pt; line-height: 1.5; }
+.cover-tri p[dir] { font-size: 13.5pt; font-weight: 800; text-align: left; }
+.cover-kind { margin-top: 7mm; display: flex; flex-wrap: wrap; gap: 2.5mm; }
+.cover-kind span { background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .25); border-radius: 99px; padding: 1.3mm 4mm; font-size: 9pt; font-weight: 700; }
+.cover-shots { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 3.5mm; padding-inline-end: 8mm; }
+.cover-shots .bezel { background: #0d1626; box-shadow: 0 4mm 10mm rgb(0 0 0 / .4); }
+.cover-shots .bezel img { height: 100mm; }
+.cover-shots .bezel:nth-child(2) { transform: translateY(-9mm); }
+.cover-shots .bezel:nth-child(2) img { height: 114mm; }
+
+/* hypotheses page */
+.hgrid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 4.5mm; min-height: 0; }
+.hcard { background: #fff; border: 1px solid var(--line); border-radius: 4mm; padding: 4mm; display: flex; gap: 4mm; }
+.hbadge {
+  flex: none; width: 13mm; height: 13mm; display: grid; place-items: center; background: var(--honey); color: #fff; font-weight: 900; font-size: 13pt;
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+.hbody { flex: 1; display: flex; flex-direction: column; gap: 1.2mm; }
+.hbody p { margin: 0; }
+.h-ar { font-size: 11pt; font-weight: 800; line-height: 1.5; }
+.h-en, .h-fr { font-size: 9pt; font-weight: 600; line-height: 1.4; }
+.h-fr { color: var(--navy-s); }
+.hm { margin-top: auto; background: var(--cream); border-radius: 2.5mm; padding: 2mm 3mm; display: flex; flex-direction: column; gap: .8mm; }
+.hm p { font-size: 7.9pt; line-height: 1.4; color: var(--muted); }
+.hm p[dir] { font-size: 8.6pt; }
+.hm b { color: var(--honey-d); }
