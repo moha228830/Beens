@@ -83,6 +83,15 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  /// Fills the fields with a trial account and signs in with it.
+  void _useDemo(String phone, String password) {
+    setState(() {
+      _phone.text = phone;
+      _password.text = password;
+    });
+    _submit();
+  }
+
   Future<void> _locate() async {
     final p = await currentLocation(context);
     if (p == null || !mounted) return;
@@ -273,6 +282,10 @@ class _AuthScreenState extends State<AuthScreen> {
                   ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.honeyDark))
                   : Text(_register ? 'إنشاء الحساب' : 'دخول'),
             ),
+            if (!_register) ...[
+              const SizedBox(height: Sp.xl),
+              _DemoAccounts(onUse: _useDemo),
+            ],
             const SizedBox(height: Sp.md),
             Text(
               'نستخدم بياناتك لخدمات التطبيق ولأغراض المشروع العلمي فقط، ويمكنك حذف حسابك متى شئت.',
@@ -282,6 +295,90 @@ class _AuthScreenState extends State<AuthScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Trial accounts for the committee and the participants: each value has a copy button, and one tap signs in with it.
+class _DemoAccounts extends StatelessWidget {
+  const _DemoAccounts({required this.onUse});
+  final void Function(String phone, String password) onUse;
+
+  static const _password = 'nahhal-demo';
+  static const _accounts = [
+    ('مواطن (فرد من المجتمع)', '50000007', Icons.person_rounded, AppColors.honeyDark),
+    ('نحّال معتمد', '50000003', Icons.emoji_nature_rounded, AppColors.success),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.all(Sp.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.science_rounded, size: 20, color: AppColors.info),
+              const SizedBox(width: Sp.sm),
+              Expanded(child: Text('حسابات التجربة', style: tx(15.5, w: FontWeight.w900))),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text('انسخ الرقم وكلمة المرور، أو ادخل مباشرة بضغطة واحدة.', style: tx(12.5, c: AppColors.muted, h: 1.5)),
+          for (final (label, phone, icon, color) in _accounts) ...[
+            const SizedBox(height: Sp.md),
+            Container(
+              padding: const EdgeInsets.all(Sp.md),
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(14), border: Border.all(color: color.withValues(alpha: 0.25))),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(children: [
+                    Icon(icon, size: 18, color: color),
+                    const SizedBox(width: Sp.sm),
+                    Text(label, style: tx(14, w: FontWeight.w800, c: color)),
+                  ]),
+                  const SizedBox(height: Sp.sm),
+                  _CopyRow(caption: 'رقم الهاتف', value: phone),
+                  _CopyRow(caption: 'كلمة المرور', value: _password),
+                  const SizedBox(height: Sp.sm),
+                  OutlinedButton.icon(
+                    onPressed: () => onUse(phone, _password),
+                    icon: const Icon(Icons.login_rounded, size: 18),
+                    label: const Text('دخول بهذا الحساب'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CopyRow extends StatelessWidget {
+  const _CopyRow({required this.caption, required this.value});
+  final String caption;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(width: 88, child: Text(caption, style: tx(13, c: AppColors.muted))),
+        Expanded(child: Text(value, textDirection: TextDirection.ltr, textAlign: TextAlign.end, style: tx(15, w: FontWeight.w900))),
+        IconButton(
+          tooltip: 'نسخ $caption',
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.copy_rounded, size: 18),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: value));
+            if (context.mounted) showToast(context, 'تم نسخ $caption', icon: Icons.check_circle_rounded);
+          },
+        ),
+      ],
     );
   }
 }
