@@ -34,7 +34,7 @@ function requireAdmin(secret) {
   };
 }
 
-function adminService({ db, secret }) {
+function adminService({ db, secret, demoPassword = null }) {
   async function admin(id) {
     const a = await misc.adminById(db, id);
     if (!a) throw new HttpError(401, 'unauthenticated', 'this administrator no longer exists');
@@ -123,12 +123,13 @@ function adminService({ db, secret }) {
     // Demo data: added beside the real data (never changing it), and removable in one step.
     async demoStatus(id) {
       await notMustChange(id);
-      return { present: await demo.hasDemo(db), password: demo.DEMO_PASSWORD };
+      return { present: await demo.hasDemo(db), password: demoPassword };
     },
 
     async addDemo(id) {
       await notMustChange(id);
-      return demo.seedDemo(db);
+      if (!demoPassword) throw new HttpError(409, 'demo_password_missing', 'set the DEMO_PASSWORD secret on the server first');
+      return demo.seedDemo(db, demoPassword);
     },
 
     async removeDemo(id) {

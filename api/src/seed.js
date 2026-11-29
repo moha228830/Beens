@@ -2,10 +2,9 @@
 // Demo data: the same people, posts, alerts and requests the app showed before it had an API, written into the real
 // database. It only ADDS rows: nothing that exists is changed or removed. It runs once (the first demo account is the
 // marker), and every demo account has a phone from 50000001 to 50000099, so removeDemo() takes all of it away again.
-// Demo accounts sign in with their phone and DEMO_PASSWORD.
+// Demo accounts sign in with their phone and the password in the DEMO_PASSWORD secret (never written in the code).
 const { hashPassword } = require('./auth');
 
-const DEMO_PASSWORD = 'nahhal-demo';
 const DEMO_FROM = '50000001';
 const DEMO_TO = '50000099';
 
@@ -36,8 +35,9 @@ const PEOPLE = [
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
+// Every INSERT below ends with RETURNING id; this reads it.
 async function insertId(db, sql, params) {
-  const r = await db.query(`${sql} RETURNING id`, params);
+  const r = await db.query(sql, params);
   return Number(r.rows[0].id);
 }
 
@@ -46,20 +46,21 @@ async function hasDemo(db) {
   return r.rows.length > 0;
 }
 
-async function seedDemo(db, now = Date.now()) {
+async function seedDemo(db, password, now = Date.now()) {
+  if (!password) throw new Error('set the DEMO_PASSWORD secret to add the demo accounts');
   if (await hasDemo(db)) return { created: false };
   const at = (ms) => new Date(now - ms).toISOString();
   // spray dates are days in Kuwait (UTC+3)
   const kwDay = (days) => new Date(now + 3 * HOUR + days * DAY).toISOString().slice(0, 10);
   const jitter = (area, d) => [AREAS[area][0] + d, AREAS[area][1] + d];
 
-  const hash = await hashPassword(DEMO_PASSWORD);
+  const hash = await hashPassword(password);
   const u = {};
   for (const [key, phone, name, role, area, years] of PEOPLE) {
     const [lat, lng] = jitter(area, 0.004);
     u[key] = await insertId(db,
       `INSERT INTO users (phone, name, password_hash, role, keeper_status, area, lat, lng, years_experience, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
       [phone, name, hash, role, role === 'beekeeper' ? 'approved' : 'none', area, lat, lng, years, at(40 * DAY)]);
   }
   const phoneOf = Object.fromEntries(PEOPLE.map((p) => [p[0], p[1]]));
@@ -70,7 +71,7 @@ async function seedDemo(db, now = Date.now()) {
     return insertId(db,
       `INSERT INTO requests (user_id, type, status, keeper_id, place, size, area, address, lat, lng, phone, notes, urgent,
          hives, space_m2, shade, water, far_from_spray, purposes, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21) RETURNING id`,
       [u[owner], r.type, r.status, r.keeper ? u[r.keeper] : null, r.place, r.size || null, r.area, r.address || '', lat, lng,
         phoneOf[owner], r.notes || '', Boolean(r.urgent), r.hives || null, r.space || null,
         r.type === 'apiary' ? Boolean(r.shade) : null, r.type === 'apiary' ? Boolean(r.water) : null,
@@ -100,7 +101,7 @@ async function seedDemo(db, now = Date.now()) {
     const [lat, lng] = jitter(a.area, 0.01);
     return insertId(db,
       `INSERT INTO alerts (user_id, area, location, lat, lng, spray_date, spray_time, pesticide, source, level, radius_km, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
       [by ? u[by] : null, a.area, a.location, lat, lng, kwDay(a.inDays), a.time, a.pesticide, a.source, a.level, a.radius, at(a.ago)]);
   };
   const a1 = await alert('hamad', { area: 'الوفرة', location: 'قسيمة 14 – مزرعة الخير', inDays: 1, time: '06:00', pesticide: 'insecticide', source: 'farm', level: 'high', radius: 3, ago: 3 * HOUR });
@@ -115,7 +116,7 @@ async function seedDemo(db, now = Date.now()) {
   const post = async (by, p) => {
     const id = await insertId(db,
       `INSERT INTO posts (user_id, category, title, body, metric, before_value, after_value, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
       [u[by], p.category, p.title, p.body, p.metric || null, p.before || null, p.after || null, at(p.ago)]);
     for (const k of everyone.filter((k) => k !== by).slice(0, p.likes)) {
       await db.query('INSERT INTO post_likes (post_id, user_id) VALUES ($1, $2)', [id, u[k]]);
@@ -204,25 +205,24 @@ async function seedDemo(db, now = Date.now()) {
 // demo beekeeper had taken goes back to waiting for a beekeeper.
 async function removeDemo(db) {
   const p = [DEMO_FROM, DEMO_TO];
-  const D = '(SELECT id FROM users WHERE phone BETWEEN $1 AND $2)';
   const steps = [
-    `DELETE FROM post_likes WHERE user_id IN ${D} OR post_id IN (SELECT id FROM posts WHERE user_id IN ${D})`,
-    `DELETE FROM post_tries WHERE user_id IN ${D} OR post_id IN (SELECT id FROM posts WHERE user_id IN ${D})`,
-    `DELETE FROM comments WHERE user_id IN ${D} OR post_id IN (SELECT id FROM posts WHERE user_id IN ${D})`,
-    `DELETE FROM posts WHERE user_id IN ${D}`,
-    `DELETE FROM alert_protections WHERE user_id IN ${D} OR alert_id IN (SELECT id FROM alerts WHERE user_id IN ${D})`,
-    `DELETE FROM alerts WHERE user_id IN ${D}`,
-    `DELETE FROM request_declines WHERE keeper_id IN ${D} OR request_id IN (SELECT id FROM requests WHERE user_id IN ${D})`,
-    `UPDATE requests SET keeper_id = NULL, status = 'pending' WHERE keeper_id IN ${D} AND user_id NOT IN ${D} AND status IN ('accepted', 'on_the_way')`,
-    `UPDATE requests SET keeper_id = NULL WHERE keeper_id IN ${D} AND user_id NOT IN ${D}`,
-    `DELETE FROM requests WHERE user_id IN ${D}`,
-    `DELETE FROM notifications WHERE user_id IN ${D}`,
-    `DELETE FROM surveys WHERE user_id IN ${D}`,
-    `DELETE FROM refresh_tokens WHERE user_id IN ${D}`,
+    "DELETE FROM post_likes WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2) OR post_id IN (SELECT id FROM posts WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2))",
+    "DELETE FROM post_tries WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2) OR post_id IN (SELECT id FROM posts WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2))",
+    "DELETE FROM comments WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2) OR post_id IN (SELECT id FROM posts WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2))",
+    "DELETE FROM posts WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2)",
+    "DELETE FROM alert_protections WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2) OR alert_id IN (SELECT id FROM alerts WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2))",
+    "DELETE FROM alerts WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2)",
+    "DELETE FROM request_declines WHERE keeper_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2) OR request_id IN (SELECT id FROM requests WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2))",
+    "UPDATE requests SET keeper_id = NULL, status = 'pending' WHERE keeper_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2) AND user_id NOT IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2) AND status IN ('accepted', 'on_the_way')",
+    "UPDATE requests SET keeper_id = NULL WHERE keeper_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2) AND user_id NOT IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2)",
+    "DELETE FROM requests WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2)",
+    "DELETE FROM notifications WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2)",
+    "DELETE FROM surveys WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2)",
+    "DELETE FROM refresh_tokens WHERE user_id IN (SELECT id FROM users WHERE phone BETWEEN $1 AND $2)",
   ];
   for (const sql of steps) await db.query(sql, p);
   const r = await db.query('DELETE FROM users WHERE phone BETWEEN $1 AND $2', p);
   return { removed: r.rowCount ?? 0 };
 }
 
-module.exports = { seedDemo, removeDemo, hasDemo, DEMO_PASSWORD };
+module.exports = { seedDemo, removeDemo, hasDemo };

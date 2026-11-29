@@ -1,8 +1,8 @@
 'use strict';
 // Adds the demo data beside the real data (or removes it with --remove). Never changes existing rows.
-// Usage: DATABASE_URL=postgres://... node scripts/seed.js [--remove]
+// Usage: DATABASE_URL=postgres://... DEMO_PASSWORD=... node scripts/seed.js [--remove]
 const { Pool } = require('pg');
-const { seedDemo, removeDemo, DEMO_PASSWORD } = require('../src/seed');
+const { seedDemo, removeDemo } = require('../src/seed');
 
 (async () => {
   if (!process.env.DATABASE_URL) {
@@ -14,9 +14,9 @@ const { seedDemo, removeDemo, DEMO_PASSWORD } = require('../src/seed');
     if (process.argv.includes('--remove')) {
       console.log(JSON.stringify({ msg: 'demo data removed', ...(await removeDemo(db)) }));
     } else {
-      const r = await seedDemo(db);
+      const r = await seedDemo(db, process.env.DEMO_PASSWORD);
       console.log(JSON.stringify(r.created
-        ? { msg: 'demo data added', accounts: '50000001-50000014', password: DEMO_PASSWORD }
+        ? { msg: 'demo data added', accounts: '50000001-50000014', password: 'the DEMO_PASSWORD you set' }
         : { msg: 'demo data is already there; nothing changed' }));
     }
   } finally {

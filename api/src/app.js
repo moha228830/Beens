@@ -23,7 +23,7 @@ function createApp({ config, db }) {
     community: communityService({ db }),
     insights: insightService({ db }),
   };
-  const admin = adminService({ db, secret: config.secret });
+  const admin = adminService({ db, secret: config.secret, demoPassword: config.demoPassword });
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // exactly one proxy in front (Caddy): the client address is the one it saw
