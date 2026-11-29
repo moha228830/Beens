@@ -240,15 +240,15 @@ dash('لوحة المشرف: المستخدمون', 'Dashboard: users', 'Tableau
 tech_ar = ['تطبيق Flutter واحد يعمل على أندرويد و iOS، بالعربية ومن اليمين لليسار.', 'خادم Node.js مع قاعدة بيانات PostgreSQL، ولوحة مشرف على الويب.',
            'خرائط OpenStreetMap المجانية، دون الحاجة إلى مفتاح مدفوع.', 'كلمات المرور مشفّرة بخوارزمية scrypt، والجلسات قصيرة العمر، ودخول المشرف منفصل.',
            'رقم صاحب الطلب لا يظهر للنحّال إلا بعد قبول الطلب.', 'حذف الحساب يحذف كل بيانات المستخدم.',
-           'الكود كاملاً على GitHub، ويعمل بأمر واحد عبر Docker، مع اختبارات آلية.']
+           'الكود كاملاً على GitHub، ويعمل بأمر واحد عبر Docker، مع اختبارات آلية.', 'بُني التطبيق بمساعدة الذكاء الاصطناعي Claude (من Anthropic) وأداة Tapnova للبناء والتجربة (app.tapnova.dev).']
 tech_en = ['One Flutter app for Android and iOS, in Arabic, right-to-left.', 'Node.js server with a PostgreSQL database, plus a web dashboard.',
            'Free OpenStreetMap maps — no paid key needed.', 'Passwords hashed with scrypt, short-lived sessions, a separate supervisor sign-in.',
            'A requester’s number is only shown to a beekeeper after accepting.', 'Deleting an account deletes all of the user’s data.',
-           'Full source code on GitHub; runs with one Docker command, with automated tests.']
+           'Full source code on GitHub; runs with one Docker command, with automated tests.', 'Built with the help of the AI assistant Claude (by Anthropic) and the Tapnova build-and-test tool (app.tapnova.dev).']
 tech_fr = ['Une seule application Flutter pour Android et iOS, en arabe, de droite à gauche.', 'Serveur Node.js avec base PostgreSQL, et tableau de bord web.',
            'Cartes OpenStreetMap gratuites — aucune clé payante.', 'Mots de passe chiffrés (scrypt), sessions courtes, connexion superviseur séparée.',
            'Le numéro du demandeur n’apparaît à l’apiculteur qu’après acceptation.', 'Supprimer un compte supprime toutes les données de l’utilisateur.',
-           'Code source complet sur GitHub ; lancement en une commande Docker, avec tests automatisés.']
+           'Code source complet sur GitHub ; lancement en une commande Docker, avec tests automatisés.', 'Réalisée avec l’aide de l’assistant d’IA Claude (Anthropic) et de l’outil Tapnova de création et de test (app.tapnova.dev).']
 def ul(items):
     return '<ul class="ticks">' + ''.join(f'<li>{esc(i)}</li>' for i in items) + '</ul>'
 tech = head(len(pages) + 1, 'التقنية والخصوصية', 'Technology and privacy', 'Technologie et vie privée', 'المشروع · Project · Projet') + '<div class="cols3">' + \

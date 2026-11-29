@@ -161,3 +161,30 @@ ul.big li { font-size: 14.5pt; line-height: 1.8; }
 .vars td { font-size: 12.5pt; } .vars th { font-size: 13pt; }
 .rel { height: 62mm; background: #fff; border: 1.2px solid var(--line); border-radius: 3mm; padding: 3mm; }
 .facts b { font-size: 24pt; } .facts span { font-size: 10.5pt; }
+
+/* landscape wing sheets */
+.land .frame { padding: 5mm 7mm; gap: 3mm; }
+.land .title h2 { font-size: 23pt; }
+.land .body { font-size: 12.5pt; justify-content: center; }
+.land .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
+.land .goal { flex-direction: column; align-items: center; text-align: center; padding: 4mm 3.5mm; }
+.land .hyps { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.land .hyp .h { font-size: 12.5pt; line-height: 1.6; } .land .hyp .m { font-size: 10.5pt; }
+.land .tools { grid-template-columns: repeat(5, 1fr); gap: 3mm; }
+.land .tool { flex-direction: column; align-items: center; text-align: center; padding: 3.5mm 2.5mm; }
+.land .tool h4 { font-size: 12pt; } .land .tool p { font-size: 9.8pt; }
+.land ol.steps { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(4, auto); column-gap: 6mm; }
+.land ol.steps::before { display: none; }
+.land ol.steps li p { font-size: 12pt; }
+.land ul.refs { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm 4mm; }
+.land ul.refs li p { font-size: 10.2pt; } .land ul.refs .u { font-size: 8.2pt; }
+.land ul.refs .todo { grid-column: 1 / -1; }
+.varsgrid { display: flex; gap: 6mm; align-items: center; }
+.vcol { flex: 1; display: flex; flex-direction: column; gap: 3mm; }
+.land .vars th, .land .vars td { padding: 1.8mm 3mm; font-size: 11pt; line-height: 1.5; }
+.land .levels th, .land .levels td { padding: 1.8mm 3mm; font-size: 11pt; }
+ul.tight { margin: 0; padding-inline-start: 5mm; } ul.tight li { margin: 0; }
+.varsgrid .bz img { height: 118mm; }
+.board small { display: block; text-align: center; color: var(--muted); font-size: 9.5pt; margin-top: -1.5mm; }
+.land .hyp { padding: 5mm; } .land .hyp .h { font-size: 14.5pt; line-height: 1.7; } .land .hyp .m { font-size: 11.5pt; }
+.land ol.steps li { padding: 3mm 0; } .land ol.steps li p { font-size: 13.5pt; padding: 3mm 4mm; }
