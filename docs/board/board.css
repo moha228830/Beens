@@ -129,7 +129,7 @@ ul.refs .todo { border-style: dashed; }
 /* title sheet */
 .titlesheet { gap: 3mm; }
 .t-in { flex: 1; border: 1.4px solid var(--line); border-radius: 5mm; background: var(--cream); padding: 6mm 12mm; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.5mm; text-align: center; }
-.t-meta p { margin: 0; font-size: 14pt; font-weight: 800; line-height: 1.6; }
+.t-meta p { margin: 0; font-size: 16pt; font-weight: 800; line-height: 1.6; }
 .t-label { margin: 1mm 0 0; font-size: 19pt; font-weight: 900; color: #2f63b3; }
 .t-box { width: 100%; background: linear-gradient(180deg, #fff, var(--honey-s)); border: 2px solid var(--honey); border-radius: 7mm; padding: 6mm 10mm; box-shadow: 0 2mm 6mm rgb(184 118 10 / .2); }
 .t-box h1 { margin: 0; font-size: 27pt; font-weight: 900; line-height: 1.45; color: var(--red); }

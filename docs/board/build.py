@@ -36,16 +36,14 @@ title_sheet = f'''<section class="sheet land titlesheet">
   <div class="band"><div class="logo-slot">شعار<br>الوزارة</div><div class="vision">{esc(VISION)}</div><div class="logo-slot">شعار<br>الدولة</div></div>
   <div class="t-in">
     <div class="t-meta">
-      <p>الإدارة العامة لمنطقة <span class="fill"></span> التعليمية</p>
-      <p>مدرسة <span class="fill"></span></p>
+      <p>الإدارة العامة لمنطقة الأحمدي التعليمية</p>
+      <p>مدرسة أحمد المشاري المتوسطة بنين</p>
       <p>قسم العلوم · مجال العلوم البيئية والتكنولوجيا</p>
     </div>
     <p class="t-label">العنوان</p>
     <div class="t-box"><h1>توظيف التكنولوجيا الحديثة في دعم استدامة تربية النحل بدولة الكويت</h1>
       <p>تطبيق «نحّال الكويت» · كل نحلة لها مكان 🐝</p></div>
     <div class="t-people">
-      <p>إعداد الطالب/ـة: <span class="fill long"></span></p>
-      <p>المعلم/ـة المشرف/ـة: <span class="fill long"></span></p>
       <p>العام الدراسي: 2026 / 2027</p>
     </div>
   </div>
