@@ -80,6 +80,17 @@
           <div id="participants" class="stats"></div>
           <div id="hypotheses" class="grid"></div>
           <p class="hint">الأرقام محسوبة مباشرة من بيانات التطبيق الحقيقية. النسب المئوية من إجابات الاستبيان قبل استخدام التطبيق وبعده.</p>
+          <div class="card stack">
+            <div class="row spread">
+              <h3>البيانات التجريبية</h3>
+              <span id="demo-state" class="badge"></span>
+            </div>
+            <p class="muted small">نحّالون ومشاركات وتنبيهات رش وطلبات كالتي كانت في التطبيق قبل ربطه بالخادم، تُضاف بجانب بياناتك الحقيقية ولا تغيّر أي شيء منها. حسابات التجربة أرقامها من 50000001 إلى 50000014 وكلمة مرورها <b id="demo-password" dir="ltr"></b>.</p>
+            <div class="row">
+              <button type="button" id="demo-add">إضافة البيانات التجريبية</button>
+              <button type="button" id="demo-remove" class="danger" hidden>حذف البيانات التجريبية</button>
+            </div>
+          </div>
         </div>
 
         <div id="tab-keepers" class="stack" role="tabpanel" hidden>
@@ -118,6 +129,6 @@
       </section>
     </main>
   </div>
-  <script src="/app.js?v=3"></script>
+  <script src="/app.js?v=4"></script>
 </body>
 </html>

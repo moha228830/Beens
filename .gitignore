@@ -8,3 +8,7 @@ build/
 *.log
 .DS_Store
 *.iml
+docs/booklet/preview/
+docs/board/preview/
+docs/qr/preview/
+docs/video/

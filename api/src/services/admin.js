@@ -8,6 +8,7 @@ const posts = require('../repos/posts');
 const misc = require('../repos/misc');
 const shape = require('./shape');
 const { research } = require('./insights');
+const demo = require('../seed');
 
 // The supervisor's dashboard. Admin tokens are signed with a key derived from APP_SECRET that user tokens never use, so a
 // user's token can never open an admin route (and the other way round).
@@ -33,7 +34,7 @@ function requireAdmin(secret) {
   };
 }
 
-function adminService({ db, secret }) {
+function adminService({ db, secret, demoPassword = null }) {
   async function admin(id) {
     const a = await misc.adminById(db, id);
     if (!a) throw new HttpError(401, 'unauthenticated', 'this administrator no longer exists');
@@ -117,6 +118,23 @@ function adminService({ db, secret }) {
     async removeAlert(id, alertId) {
       await notMustChange(id);
       if (!(await alerts.remove(db, alertId))) throw new HttpError(404, 'not_found', 'no such alert');
+    },
+
+    // Demo data: added beside the real data (never changing it), and removable in one step.
+    async demoStatus(id) {
+      await notMustChange(id);
+      return { present: await demo.hasDemo(db), password: demoPassword };
+    },
+
+    async addDemo(id) {
+      await notMustChange(id);
+      if (!demoPassword) throw new HttpError(409, 'demo_password_missing', 'set the DEMO_PASSWORD secret on the server first');
+      return demo.seedDemo(db, demoPassword);
+    },
+
+    async removeDemo(id) {
+      await notMustChange(id);
+      return demo.removeDemo(db);
     },
 
     async removePost(id, postId) {

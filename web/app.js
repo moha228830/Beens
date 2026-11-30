@@ -263,7 +263,15 @@ async function loadUsers() {
   ]));
 }
 
-const loaders = { overview: loadOverview, keepers: loadKeepers, requests: loadRequests, alerts: loadAlerts, users: loadUsers };
+const loaders = { overview: () => Promise.all([loadOverview(), loadDemo()]), keepers: loadKeepers, requests: loadRequests, alerts: loadAlerts, users: loadUsers };
+
+async function loadDemo() {
+  const d = await api('GET', '/api/admin/demo');
+  $('demo-state').textContent = d.present ? 'مضافة' : 'غير مضافة';
+  $('demo-password').textContent = d.password;
+  $('demo-add').hidden = d.present;
+  $('demo-remove').hidden = !d.present;
+}
 
 async function openTab(name) {
   document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
@@ -317,6 +325,23 @@ $('change').addEventListener('submit', async (e) => {
 
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
 $('keeper-status').addEventListener('change', () => loadKeepers().catch((e) => say(e.message)));
+$('demo-add').addEventListener('click', () => busy($('demo-add'), async () => {
+  try {
+    await api('POST', '/api/admin/demo');
+    say('أُضيفت البيانات التجريبية.', 'ok');
+    await Promise.all([loadDemo(), loadOverview()]);
+  } catch (e) { say(e.message); }
+}));
+$('demo-remove').addEventListener('click', () => {
+  if (!window.confirm('حذف كل حسابات التجربة وما أنشأته؟ بياناتك الحقيقية لن تتأثر.')) return;
+  busy($('demo-remove'), async () => {
+    try {
+      await api('DELETE', '/api/admin/demo');
+      say('حُذفت البيانات التجريبية.', 'ok');
+      await Promise.all([loadDemo(), loadOverview()]);
+    } catch (e) { say(e.message); }
+  });
+});
 $('refresh').addEventListener('click', () => loadOverview().catch((e) => say(e.message)));
 $('logout').addEventListener('click', () => { signOut(); say(''); });
 $('export').addEventListener('click', () => {
